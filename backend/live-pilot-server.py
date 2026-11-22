@@ -84,6 +84,8 @@ def handler(pet, take, port, model=None, chat=None, credit=None, live=None, jing
                     result=game.next_reply(body.get('session'))
                     if result:
                         result.update(asyncio.run(chat.render_text(result['text'])))
+                        if result.get('kind') == 'commentary' and not game.commentary_current(result):
+                            result = None
                     self.json({'reply':result,'game':game.snapshot()}); return
                 if self.path=='/api/live/next':
                     if live is None: self.send_error(404); return

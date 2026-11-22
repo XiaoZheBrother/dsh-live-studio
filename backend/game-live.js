@@ -22,6 +22,16 @@
     .external-game #game-picture,.external-game #game-placeholder{display:none}
     .external-game #stage{background:linear-gradient(180deg,#15394ddd,#15394d22)}
   `;
+  if(gameLayout && query.get('hud')==='off'){
+    document.body.classList.add('game-focus');
+    css.textContent += `
+      .output.game-focus main{grid-template-columns:minmax(0,67fr) minmax(0,33fr);grid-template-rows:minmax(0,1fr)}
+      .output.game-focus #game-screen,.output.game-focus #stage{grid-row:1}
+      .output.game-focus aside,.output.game-focus #game-invite{display:none}
+      .output.game-focus #stage>canvas,.output.game-focus #stage>iframe{width:100%!important;height:100%!important}
+      .output.game-focus #stage #subtitle{top:auto;bottom:1%;left:2%;right:2%;max-height:26%;line-height:1.45;font-size:clamp(16px,1.5vw,26px)}
+    `;
+  }
   document.head.append(css);
   const controls=document.createElement('nav');controls.id='game-controls';
   controls.innerHTML='<a href="/?view=stream&audio=direct&layout=game">游戏直播画面</a><a href="/?view=stream&audio=direct">纯聊天画面</a><button id="game-start">开启自主操作</button><button id="game-pause">暂停游戏操作</button><button id="game-review">让她复盘</button><span id="game-status">检查游戏模块…</span>';
