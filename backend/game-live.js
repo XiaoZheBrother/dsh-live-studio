@@ -43,26 +43,10 @@
   panel.innerHTML='<img id="game-picture" alt="当前游戏画面"><span id="game-placeholder">等待游戏画面</span>';
   const video=document.createElement('video');video.id='game-video';video.autoplay=true;video.muted=visualOnly;video.volume=.6;video.playsInline=true;panel.prepend(video);
   let streaming=false;
-  // A local adapter can supply an ordinary media stream/file in the same game slot.
-  const source=query.get('media');
-  const media=gameLayout && source && /^\/game-media\/[a-zA-Z0-9_-]+\.(webm|mp4)$/.test(source);
-  const adapter=query.get('adapter');
-  const embedded=gameLayout && adapter && /^[a-z0-9-]+$/.test(adapter);
-  if(embedded){
-    const game=document.createElement('iframe');
-    game.id='game-adapter';game.title='游戏';game.allow='autoplay';
-    game.style='width:100%;height:100%;border:0';
-    game.src='/game-adapters/'+adapter+'/index.html';
-    panel.replaceChildren(game);
-  }
-  if(media&&!embedded){
-    video.src=source;
-    video.addEventListener('playing',()=>{streaming=true;panel.classList.add('video-ready');document.querySelector('#game-placeholder').hidden=true});
-  }
-  if(gameLayout&&!externalCapture&&!media&&!embedded){const script=document.createElement('script');script.src='/game-video.js';script.onload=()=>window.startGameVideo(video,active=>{streaming=active;panel.classList.toggle('video-ready',active);if(active)document.querySelector('#game-placeholder').hidden=true;});document.head.append(script);}
+  if(gameLayout&&!externalCapture){const script=document.createElement('script');script.src='/game-video.js';script.onload=()=>window.startGameVideo(video,active=>{streaming=active;panel.classList.toggle('video-ready',active);if(active)document.querySelector('#game-placeholder').hidden=true;});document.head.append(script);}
   document.querySelector('main').prepend(panel);
   const invite=document.createElement('div');invite.id='game-invite';
-  invite.textContent=(media||embedded)?'大肥鱼的游戏实况':'弹幕可以指挥大肥鱼！试试「展开基地车」「造发电厂」「派坦克侦察」 · 聊天也欢迎';
+  invite.textContent='弹幕可以指挥大肥鱼！试试「展开基地车」「造发电厂」「派坦克侦察」 · 聊天也欢迎';
   document.querySelector('main').append(invite);
   if(gameLayout)document.body.classList.add('game-view');
   if(gameLayout&&externalCapture)document.body.classList.add('external-game');
@@ -77,7 +61,7 @@
   async function usageStatus(){try{const r=await(await fetch('/api/ledger')).json();const names={decision:'决策',classification:'弹幕分类',chat:'聊天',report:'指令回复',review:'复盘',unclassified:'历史未分类'};usage.textContent=Object.entries(r?.usageCategories||{}).map(([k,v])=>(names[k]||k)+' '+v.tokens.toLocaleString()+' Token（'+v.calls+'次）').join(' · ');}catch(e){usage.textContent='用量暂时不可用';}finally{setTimeout(usageStatus,5000)}}usageStatus();
   // At most ten requests/s; one in flight, shared capture and no work in hidden previews.
   // Native game capture remains available for a full 30/60 fps broadcast.
-  async function frame(){if(!gameLayout||externalCapture||media||embedded)return;try{if(document.hidden||streaming)return;const r=await fetch('/api/game/frame',{signal:AbortSignal.timeout(6000)});if(!r.ok)throw Error();const f=await r.json();if(!/^data:image\/(png|jpeg);base64,/.test(f.dataUrl))throw Error();document.querySelector('#game-picture').src=f.dataUrl;document.querySelector('#game-placeholder').hidden=true;}catch(e){if(!streaming)document.querySelector('#game-placeholder').hidden=false;}finally{setTimeout(frame,1000)}}frame();
+  async function frame(){if(!gameLayout||externalCapture)return;try{if(document.hidden||streaming)return;const r=await fetch('/api/game/frame',{signal:AbortSignal.timeout(6000)});if(!r.ok)throw Error();const f=await r.json();if(!/^data:image\/(png|jpeg);base64,/.test(f.dataUrl))throw Error();document.querySelector('#game-picture').src=f.dataUrl;document.querySelector('#game-placeholder').hidden=true;}catch(e){if(!streaming)document.querySelector('#game-placeholder').hidden=false;}finally{setTimeout(frame,1000)}}frame();
   async function replies(){
     // The control page must not take the broadcast's exclusive reply lease.
     if(visualOnly||!streamOutput)return;
