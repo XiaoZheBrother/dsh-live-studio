@@ -8,6 +8,10 @@ A DeepSeek Harness (DSH) plugin for Bilibili live chat, text-to-speech replies, 
 
 [Agent 快速接入 / Agent quickstart](docs/agent-guide.md) · [文档索引 / llms.txt](llms.txt) · [发行版本 / Releases](https://github.com/XiaoZheBrother/dsh-live-studio/releases)
 
+## 本版更新 · v0.2.0-alpha.5
+
+游戏同屏可使用专注布局；角色的语音合成与现场操作分开，播放端可以按当前场景判断是否还适合播出。为同一局游戏或同一次陪看提供共享的 Codex 会话组件，支持从任务目录中的会话记录恢复。
+
 ## 什么时候选这个插件？ / Choose a plugin
 
 | 你的任务 / Task | 选择的插件 / Plugin |
@@ -34,7 +38,7 @@ A DeepSeek Harness (DSH) plugin for Bilibili live chat, text-to-speech replies, 
 
 这是一个独立的 DSH 虚拟主播插件：接收 B 站直播弹幕、合并同一观众的问题、生成语音、内置 Live2D 舞台、输出浏览器直播画面，并记录模型消耗与礼物金额。
 
-当前为 **0.2.0-alpha.4 开发预览**，源码已公开，尚未完成全新 DSH 启动和真实直播验收。不会替你点击开播，不包含模型素材。默认关闭。
+当前为 **0.2.0-alpha.5 开发预览**，源码已公开，尚未完成全新 DSH 启动和真实直播验收。不会替你点击开播，不包含模型素材。默认关闭。
 
 ## 直播效果
 
