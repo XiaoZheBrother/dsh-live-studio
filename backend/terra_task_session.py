@@ -3,11 +3,71 @@ import os
 import atexit
 import json
 import queue
+import re
 import shutil
 import subprocess
 import threading
 import time
 from pathlib import Path
+
+
+def windows_desktop_codex():
+    """A scheduled Windows process does not inherit the desktop app's PATH."""
+    if os.name != 'nt':
+        return None
+    shell = Path(os.environ.get('SystemRoot', r'C:\Windows')) / 'System32/WindowsPowerShell/v1.0/powershell.exe'
+    query = ('[Console]::OutputEncoding=[Text.Encoding]::UTF8; '
+             '(Get-AppxPackage -Name OpenAI.Codex | Select-Object -First 1).InstallLocation')
+    try:
+        result = subprocess.run([str(shell), '-NoProfile', '-NonInteractive', '-Command', query],
+                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                encoding='utf-8-sig', check=True, timeout=15,
+                                creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+    except (OSError, UnicodeError, subprocess.SubprocessError):
+        return None
+    executable = Path(result.stdout.strip()) / 'app/resources/codex.exe'
+    return str(executable) if executable.is_absolute() and executable.is_file() else None
+
+
+def codex_executable():
+    command = shutil.which('codex.exe' if os.name == 'nt' else 'codex') or windows_desktop_codex()
+    if not command:
+        raise RuntimeError('Codex CLI unavailable. Install Codex for this account or add it to PATH.')
+    return command
+
+
+def enable_task_memory(config, home, subject, source):
+    """Only a trusted local caller can opt into the installed workbench bridge."""
+    home = Path(home).resolve()
+    module = Path(__file__).resolve()
+    packages = module.parents[2]
+    bridge = packages / 'dsh-bilibili-dafeiyu/lib/publication-memory-mcp.mjs'
+    db = home / 'feiyu-runtime/character.sqlite3'
+    if not isinstance(subject,str) or not isinstance(source,str):
+        raise RuntimeError('A specific publication receipt is required.')
+    work = subject.partition('-work-')[2]
+    if not ((re.fullmatch(r'bilibili-work-BV[A-Za-z0-9]{10}',subject) and source in {
+            'bilibili:catalog:'+work, 'bilibili:publication:'+work+':0',
+            'bilibili:public:'+work, 'bilibili:creator-status:'+work})
+            or (re.fullmatch(r'douyin-work-[1-9][0-9]{0,18}',subject)
+                and source == 'douyin:publication:'+work)):
+        raise RuntimeError('Publication subject and receipt must refer to the same work.')
+    node = shutil.which('node.exe' if os.name == 'nt' else 'node')
+    if (not node or packages.name != 'node_modules' or packages.parent.parent != home / 'profiles'
+            or module != packages / 'dsh-live-studio/backend/terra_task_session.py'
+            or not bridge.is_file() or bridge.resolve() != bridge
+            or not db.is_file() or db.resolve() != db):
+        raise RuntimeError('Task memory needs Node and a matching installed workbench profile.')
+    servers = config['mcp_servers']
+    name = 'feiyu_memory'
+    while name in servers:
+        name += '_local'
+    tools = ['feiyu_character_note', 'feiyu_experience_recall']
+    servers[name] = {
+        'enabled': True, 'command': node, 'args': [str(bridge), str(home), subject, source],
+        'enabled_tools': tools, 'tools': {key: {'approval_mode': 'approve'} for key in tools},
+        'startup_timeout_sec': 20, 'tool_timeout_sec': 60,
+    }
 
 
 def observation_config(effective, web_search):
@@ -25,13 +85,13 @@ def observation_config(effective, web_search):
 
 
 class TerraTask:
-    def __init__(self, directory, key, checkpoint, web_search=False):
+    def __init__(self, directory, key, checkpoint, web_search=False, *, memory_home=None, publication_source=None):
         self.directory = str(Path(directory).resolve())
         self.checkpoint = Path(checkpoint)
         self.key = key
         self.events = queue.Queue()
         self.seq = 0
-        self.proc = subprocess.Popen([shutil.which('codex') if os.name != 'nt' else shutil.which('codex.exe'), 'app-server'], cwd=self.directory,
+        self.proc = subprocess.Popen([codex_executable(), 'app-server'], cwd=self.directory,
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
             encoding='utf-8', text=True, bufsize=1)
         atexit.register(self.close)
@@ -44,13 +104,22 @@ class TerraTask:
             params = dict(config=observation_config(effective, web_search),
                           model='gpt-6.1-terra', cwd=self.directory,
                           sandbox='read-only', approvalPolicy='never')
-            if saved.get('key') == key:
+            memory_scope = None
+            if memory_home is not None or publication_source is not None:
+                if not memory_home or web_search:
+                    raise RuntimeError('Publication memory requires a local profile and no web search.')
+                enable_task_memory(params['config'], memory_home, key, publication_source)
+                memory_scope = [str(Path(memory_home).resolve()), publication_source]
+            if saved.get('key') == key and saved.get('memory_home') == memory_scope:
                 result = self.rpc('thread/resume', dict(params,threadId=saved['thread']))
             else:
                 result = self.rpc('thread/start', params)
             self.thread = result['thread']['id']
             tmp = self.checkpoint.with_suffix('.tmp')
-            tmp.write_text(json.dumps(dict(key=key, thread=self.thread)), 'utf8')
+            state = dict(key=key, thread=self.thread)
+            if memory_scope:
+                state['memory_home'] = memory_scope
+            tmp.write_text(json.dumps(state), 'utf8')
             tmp.replace(self.checkpoint)
         except BaseException:
             self.close()
@@ -77,7 +146,13 @@ class TerraTask:
         self.proc.stdin.flush()
 
     def event(self, deadline):
-        msg=self.events.get(timeout=max(.01,deadline-time.monotonic()))
+        remaining = deadline-time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError('Terra app-server timed out')
+        try:
+            msg = self.events.get(timeout=remaining)
+        except queue.Empty:
+            raise TimeoutError('Terra app-server timed out') from None
         if msg is None: raise RuntimeError('Terra app-server disconnected')
         if 'method' in msg and 'id' in msg:
             self.send({'id':msg['id'],'error':{'code':-32601,'message':'Local task has no interactive client tools'}})

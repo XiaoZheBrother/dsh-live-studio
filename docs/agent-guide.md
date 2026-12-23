@@ -13,7 +13,7 @@ A DeepSeek Harness (DSH) plugin for Bilibili live chat, text-to-speech replies, 
 
 ## 环境与安装
 
-Node.js 22.19+、Python 3.11+ 和 DSH；当前为 0.2.0-alpha.3 开发预览，不承诺所有新机环境和长时直播已验证。真实弹幕需要额外安装 `blivedm`，语音和 DeepSeek 模型调用需要联网。
+Node.js 22.19+、Python 3.11+ 和 DSH；当前为 0.2.0-alpha.6 开发预览，不承诺所有新机环境和长时直播已验证。真实弹幕需要额外安装 `blivedm`，语音和 DeepSeek 模型调用需要联网。
 
 先下载 [Release](https://github.com/XiaoZheBrother/dsh-live-studio/releases) 的 tgz，或在本仓库运行 `npm pack`，再安装：
 
@@ -51,6 +51,12 @@ perform 返回示例（节选）：
 ```
 
 `queued` 只是排队；30 秒未消费会过期。前端已播放也不证明观众听到了声音，真实直播要另验音频输出链路。
+
+## 可选的作品记忆
+
+与 [B 站和抖音工作台 v0.6.0](https://github.com/XiaoZheBrother/dsh-bilibili-dafeiyu/releases/tag/v0.6.0) 安装到同一个 `DSH_HOME` 和 profile。登录 Codex，确认 Node.js 可用。Windows 常驻进程的 PATH 找不到 Codex 时，会再查当前账户安装的官方桌面版。
+
+工作台通过 `TerraTask` 显式传递 `memory_home`、作品标识与 `publication_source`，仅让该任务读取对应作品的回执并凭本次阅读凭据写入创作记忆。不启用网页搜索，普通任务默认不连接记忆工具。更换来源或权限后会重新建会话。无需启动直播。
 
 ## 浏览器素材与职责
 

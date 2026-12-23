@@ -2,7 +2,7 @@
 
 让大肥鱼或你的 Agent 读 B 站直播弹幕，用语音和字幕回应观众。内置 Live2D 舞台，可把角色、聊天室和账本作为浏览器素材接进直播姬或 OBS。
 
-[下载 v0.2.0-alpha.5](https://github.com/XiaoZheBrother/dsh-live-studio/releases/tag/v0.2.0-alpha.5) · [配置与主对话工具](docs/agent-guide.md) · [文档索引](llms.txt) · [授权与致谢](NOTICE.md)
+[下载 v0.2.0-alpha.6](https://github.com/XiaoZheBrother/dsh-live-studio/releases/tag/v0.2.0-alpha.6) · [配置与主对话工具](docs/agent-guide.md) · [文档索引](llms.txt) · [授权与致谢](NOTICE.md)
 
 ![纯聊天直播预览，角色、聊天室和账本同屏](docs/screenshots/chat-scene.jpg)
 
@@ -13,7 +13,7 @@
 准备 DeepSeek Harness（DSH）、Node.js 22.19+、Python 3.11+。下载开发预览包，沿用已有 `DSH_HOME`，安装后在插件包目录打开 PowerShell。
 
 ```powershell
-dsh plugin --profile web add "C:/Downloads/dsh-live-studio-0.2.0-alpha.5.tgz"
+dsh plugin --profile web add "C:/Downloads/dsh-live-studio-0.2.0-alpha.6.tgz"
 # 以下三行在已安装的插件包目录中执行
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
