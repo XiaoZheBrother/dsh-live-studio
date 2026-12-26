@@ -1,5 +1,5 @@
 - insert:
     - id: dsh-live-studio
-      name: dsh-live-studio
+      name: "@xiaozhebrother/dsh-live-studio"
       config:
         enabled: false

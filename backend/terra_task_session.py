@@ -41,6 +41,7 @@ def enable_task_memory(config, home, subject, source):
     home = Path(home).resolve()
     module = Path(__file__).resolve()
     packages = module.parents[2]
+    modules = packages.parent if packages.name == '@xiaozhebrother' else packages
     bridge = packages / 'dsh-bilibili-dafeiyu/lib/publication-memory-mcp.mjs'
     db = home / 'feiyu-runtime/character.sqlite3'
     if not isinstance(subject,str) or not isinstance(source,str):
@@ -53,7 +54,7 @@ def enable_task_memory(config, home, subject, source):
                 and source == 'douyin:publication:'+work)):
         raise RuntimeError('Publication subject and receipt must refer to the same work.')
     node = shutil.which('node.exe' if os.name == 'nt' else 'node')
-    if (not node or packages.name != 'node_modules' or packages.parent.parent != home / 'profiles'
+    if (not node or modules.name != 'node_modules' or modules.parent.parent != home / 'profiles'
             or module != packages / 'dsh-live-studio/backend/terra_task_session.py'
             or not bridge.is_file() or bridge.resolve() != bridge
             or not db.is_file() or db.resolve() != db):

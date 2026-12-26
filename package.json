@@ -1,6 +1,6 @@
 {
-  "name": "dsh-live-studio",
-  "version": "0.2.0-alpha.6",
+  "name": "@xiaozhebrother/dsh-live-studio",
+  "version": "0.2.0-alpha.7",
   "description": "让你的大肥鱼 / Agent 成为虚拟主播：B 站弹幕互动、语音回复、内置 Live2D 舞台与直播账本；不包含模型素材。",
   "type": "module",
   "main": "index.js",
@@ -52,7 +52,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/XiaoZheBrother/dsh-live-studio.git"
+    "url": "git+https://github.com/XiaoZheBrother/dsh-live-studio.git"
   },
   "homepage": "https://github.com/XiaoZheBrother/dsh-live-studio#readme",
   "bugs": {
@@ -62,5 +62,8 @@
     ".": "./index.js",
     "./package.json": "./package.json",
     "./launcher.mjs": "./launcher.mjs"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

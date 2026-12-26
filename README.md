@@ -2,7 +2,9 @@
 
 让大肥鱼或你的 Agent 读 B 站直播弹幕，用语音和字幕回应观众。内置 Live2D 舞台，可把角色、聊天室和账本作为浏览器素材接进直播姬或 OBS。
 
-[下载 v0.2.0-alpha.6](https://github.com/XiaoZheBrother/dsh-live-studio/releases/tag/v0.2.0-alpha.6) · [配置与主对话工具](docs/agent-guide.md) · [文档索引](llms.txt) · [授权与致谢](NOTICE.md)
+[npm 0.2.0-alpha.7](https://www.npmjs.com/package/@xiaozhebrother/dsh-live-studio) · [配置与主对话工具](docs/agent-guide.md) · [文档索引](llms.txt) · [授权与致谢](NOTICE.md)
+
+> 从旧版迁移时，先等任务结束，停用并移除同一 profile 中的无作用域旧包。沿用原来的 `DSH_HOME` 和数据目录，避免重复加载。
 
 ![纯聊天直播预览，角色、聊天室和账本同屏](docs/screenshots/chat-scene.jpg)
 
@@ -10,10 +12,10 @@
 
 ## 本地安装与配置
 
-准备 DeepSeek Harness（DSH）、Node.js 22.19+、Python 3.11+。下载开发预览包，沿用已有 `DSH_HOME`，安装后在插件包目录打开 PowerShell。
+准备 DeepSeek Harness（DSH）、Node.js 22.19+、Python 3.11+。沿用已有 `DSH_HOME`，安装后在插件包目录打开 PowerShell。
 
 ```powershell
-dsh plugin --profile web add "C:/Downloads/dsh-live-studio-0.2.0-alpha.6.tgz"
+dsh plugin --profile web add "@xiaozhebrother/dsh-live-studio@0.2.0-alpha.7"
 # 以下三行在已安装的插件包目录中执行
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
